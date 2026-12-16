@@ -1533,19 +1533,30 @@ const PLAN_SECTIONS = [
   }
 ];
 
+const LINK_ICON_COLORS = ['#0f7aa8','#0e8f5f','#6b46c1','#c75a3a','#9b4fb0','#b06f0a','#c13a54','#1f87b8'];
+function splitLinkIcon(label){
+  const m = String(label).match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u);
+  if(m && m[1]) return { icon: m[1], rest: label.slice(m[0].length) };
+  return { icon: '🔗', rest: label };
+}
 function renderLinksSectionHtml(){
   const items = DATA.links||[];
-  const list = items.length? items.map(l=>`
+  const list = items.length? items.map((l,li)=>{
+    const {icon, rest} = splitLinkIcon(l.label);
+    const badgeColor = LINK_ICON_COLORS[li % LINK_ICON_COLORS.length];
+    return `
     <div class="card" style="padding:10px 12px;">
       <div class="row" style="align-items:flex-start;">
-        <a href="${l.url}" target="_blank" rel="noopener" style="color:var(--frost); font-weight:600; font-size:13px; text-decoration:underline; flex:1;">${escapeHtml(l.label)} <span class="arrow" style="color:var(--aurora-b);">↗</span></a>
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:${badgeColor}; font-size:14px; flex-shrink:0; margin-right:8px;">${icon}</span>
+        <a href="${l.url}" target="_blank" rel="noopener" style="color:var(--frost); font-weight:600; font-size:13px; text-decoration:underline; flex:1;">${escapeHtml(rest)} <span class="arrow" style="color:var(--aurora-b-fg);">↗</span></a>
       </div>
       ${l.note? `<div class="reco-note" style="margin-top:4px;">${escapeHtml(l.note)}</div>`:''}
       <div class="rowbtns" style="margin-top:8px; justify-content:flex-end; flex-wrap:nowrap;">
         <span class="icon-action-btn" title="수정" onclick="openLinkForm('${l.id}')">${SVG_EDIT}</span>
         <span class="icon-action-btn danger" title="삭제" onclick="deleteLink('${l.id}')">${SVG_DELETE}</span>
       </div>
-    </div>`).join('')
+    </div>`;
+  }).join('')
     : '<div class="empty">등록된 링크가 없습니다.<br>+ 링크 추가로 시작해보세요.</div>';
   return `
     <p class="plan-note">Kp지수 3 이상 관측 가능(5 이상 강력) · 맑고 구름 없는 밤 필수 · 도심에서 20km 이상 벗어날 것 · 관측 시간 밤 10시~새벽 2시 · 영하 10~20도 대비 완전 방한 필수</p>
